@@ -1,0 +1,18 @@
+<div id="progress"
+     {% if task.status in ['running','queued','paused'] %}
+     hx-get="/tasks/{{ task.id }}/progress" hx-trigger="every 3s" hx-swap="outerHTML"
+     {% endif %}>
+  {% set s = task.stats or {} %}
+  <div class="cards">
+    <div class="card stat"><span class="num">{{ s.get('processed_sources',0) }}/{{ s.get('total_sources',0) }}</span><span>источников</span></div>
+    <div class="card stat"><span class="num">{{ s.get('total_messages',0) }}</span><span>сообщений</span></div>
+    <div class="card stat"><span class="num">{{ s.get('found_contacts',0) }}</span><span>контактов</span></div>
+    <div class="card stat"><span class="num">{{ s.get('duplicate_contacts',0) }}</span><span>дублей</span></div>
+    <div class="card stat"><span class="num">{{ s.get('errors_count',0) }}</span><span>ошибок</span></div>
+  </div>
+  <p>Статус: <span class="badge {{ task.status }}">{{ task.status }}</span>
+     {% if task.error_message %}<span class="error">{{ task.error_message }}</span>{% endif %}</p>
+  {% set total = s.get('total_sources',0) %}
+  {% set done = s.get('processed_sources',0) %}
+  <div class="progressbar"><div class="fill" style="width: {{ (100*done/total)|round if total else 0 }}%"></div></div>
+</div>

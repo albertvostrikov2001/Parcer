@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Настройки — Contact Parser{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Настройки</h1></div>
+
+<div class="card">
+  <h2>Telegram-авторизация</h2>
+  {% if not telegram_configured %}
+    <p class="badge error">API не настроен</p>
+    <p class="muted">Заполните <code>TELEGRAM_API_ID</code> и <code>TELEGRAM_API_HASH</code> в <code>.env</code>.</p>
+  {% elif authorized %}
+    <p class="badge ok">Авторизован ✓</p>
+  {% elif session_exists %}
+    <p class="badge paused">Сессия есть, но не авторизована</p>
+  {% else %}
+    <p class="badge error">Не авторизован</p>
+    <p class="muted">Выполните в консоли: <code>python -m app.services.telegram.auth</code></p>
+  {% endif %}
+  <p>Файл сессии: <code>{{ session_path }}</code> (содержимое не раскрывается)</p>
+</div>
+
+<div class="card">
+  <h2>Параметры (чувствительные значения скрыты)</h2>
+  <table class="table">
+    <tr><td>Окружение</td><td>{{ masked.app_env }}</td></tr>
+    <tr><td>Admin</td><td>{{ masked.admin_username }}</td></tr>
+    <tr><td>api_id</td><td>{{ masked.telegram_api_id }}</td></tr>
+    <tr><td>api_hash</td><td>{{ masked.telegram_api_hash }}</td></tr>
+    <tr><td>Телефон</td><td>{{ masked.telegram_phone }}</td></tr>
+    <tr><td>Режим скорости по умолчанию</td><td>{{ speed_mode }}</td></tr>
+    <tr><td>FloodWait порог авто-ожидания</td><td>{{ floodwait_threshold }} сек</td></tr>
+    <tr><td>Папка экспортов</td><td>{{ export_dir }}</td></tr>
+    <tr><td>Папка логов</td><td>{{ log_dir }}</td></tr>
+  </table>
+</div>
+{% endblock %}

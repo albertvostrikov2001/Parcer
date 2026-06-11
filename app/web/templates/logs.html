@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Логи — Contact Parser{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Ошибки и логи</h1></div>
+
+<h2>Последние ошибки</h2>
+<table class="table">
+  <thead><tr><th>Время</th><th>Тип</th><th>Задача</th><th>Источник</th><th>Сообщение</th></tr></thead>
+  <tbody>
+  {% for e in errors %}
+    <tr>
+      <td>{{ e.created_at.strftime('%Y-%m-%d %H:%M') if e.created_at }}</td>
+      <td><span class="badge error">{{ e.error_type }}</span></td>
+      <td>{{ e.task_id or '' }}</td>
+      <td>{{ e.source_id or '' }}</td>
+      <td class="wrap">{{ e.error_message }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">Ошибок нет.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Системный лог (последние строки)</h2>
+<pre class="log">{% for line in log_lines %}{{ line }}{% endfor %}</pre>
+{% endblock %}

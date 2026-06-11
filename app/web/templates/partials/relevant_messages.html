@@ -1,0 +1,16 @@
+<table class="table">
+  <thead><tr><th>Дата</th><th>Автор</th><th>Категория</th><th>Текст</th><th>Ссылка</th></tr></thead>
+  <tbody>
+  {% for m in messages %}
+    <tr>
+      <td>{{ m.message_date.strftime('%Y-%m-%d %H:%M') if m.message_date }}</td>
+      <td>{{ m.author_name or m.author_username or '—' }}</td>
+      <td>{{ m.category or '' }}</td>
+      <td class="wrap">{{ (m.text or '')[:200] }}</td>
+      <td>{% if m.message_link %}<a href="{{ m.message_link }}" target="_blank">открыть</a>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">Релевантных сообщений нет.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Дашборд — Contact Parser{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Дашборд</h1>
+  <a href="/tasks/new" class="btn primary">+ Новая задача</a>
+</div>
+
+<div class="cards">
+  <div class="card stat"><span class="num">{{ tasks|length }}</span><span>последних задач</span></div>
+  <div class="card stat"><span class="num">{{ source_count }}</span><span>источников</span></div>
+  <div class="card stat"><span class="num">{{ contact_count }}</span><span>контактов</span></div>
+  <div class="card stat"><span class="num">{{ error_count }}</span><span>ошибок</span></div>
+</div>
+
+<h2>Последние задачи</h2>
+<table class="table">
+  <thead>
+    <tr><th>ID</th><th>Название</th><th>Статус</th><th>Контакты</th><th>Источники</th><th>Создана</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for task in tasks %}
+    <tr>
+      <td>#{{ task.id }}</td>
+      <td>{{ task.title }}</td>
+      <td><span class="badge {{ task.status }}">{{ task.status }}</span></td>
+      <td>{{ task.stats.get('found_contacts', 0) }}</td>
+      <td>{{ task.stats.get('processed_sources', 0) }}/{{ task.stats.get('total_sources', 0) }}</td>
+      <td>{{ task.created_at.strftime('%Y-%m-%d %H:%M') if task.created_at }}</td>
+      <td><a href="/tasks/{{ task.id }}" class="btn small">Детали</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">Задач пока нет. Создайте первую.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if recent_errors %}
+<h2>Последние ошибки</h2>
+<ul class="errlist">
+  {% for e in recent_errors %}
+    <li><span class="badge error">{{ e.error_type }}</span> {{ e.error_message }} <span class="muted">{{ e.created_at.strftime('%Y-%m-%d %H:%M') if e.created_at }}</span></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

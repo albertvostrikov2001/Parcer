@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Экспорты — Contact Parser{% endblock %}
+{% block content %}
+<div class="page-head"><h1>История экспортов</h1></div>
+<table class="table">
+  <thead><tr><th>Файл</th><th>Задача</th><th>Тип</th><th>Размер</th><th>Создан</th><th></th></tr></thead>
+  <tbody>
+  {% for row in exports %}
+    <tr>
+      <td>{{ row.name }}</td>
+      <td><a href="/tasks/{{ row.export.task_id }}">#{{ row.export.task_id }}</a></td>
+      <td>{{ row.export.export_type|upper }}</td>
+      <td>{{ row.size }}</td>
+      <td>{{ row.export.created_at.strftime('%Y-%m-%d %H:%M') if row.export.created_at }}</td>
+      <td>
+        {% if row.exists %}<a class="btn small primary" href="/exports/{{ row.export.id }}/download">скачать</a>
+        {% else %}<span class="muted">файл отсутствует</span>{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">Экспортов пока нет.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

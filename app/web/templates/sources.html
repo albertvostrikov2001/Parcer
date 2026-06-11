@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Источники — Contact Parser{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Источники ({{ total }})</h1></div>
+<table class="table">
+  <thead><tr><th>Источник</th><th>Тип</th><th>Статус</th><th>Последняя обработка</th><th>Username</th></tr></thead>
+  <tbody>
+  {% for s in sources %}
+    <tr>
+      <td>{{ s.title or s.normalized_ref }}</td>
+      <td>{{ s.source_type }}</td>
+      <td><span class="badge {{ s.status }}">{{ s.status }}</span></td>
+      <td>{{ s.last_processed_message_date.strftime('%Y-%m-%d %H:%M') if s.last_processed_message_date else '—' }}</td>
+      <td>{{ s.username or '' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">Источников пока нет.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<div class="pager">
+  {% if page > 1 %}<a class="btn small" href="/sources?page={{ page-1 }}">← Назад</a>{% endif %}
+  <span class="muted">Стр. {{ page }}</span>
+  {% if has_next %}<a class="btn small" href="/sources?page={{ page+1 }}">Вперёд →</a>{% endif %}
+</div>
+{% endblock %}

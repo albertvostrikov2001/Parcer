@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Новая задача — Contact Parser{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Новая задача</h1></div>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<form method="post" action="/tasks/new" enctype="multipart/form-data" class="form">
+  <fieldset>
+    <legend>Основное</legend>
+    <label>Название задачи
+      <input type="text" name="title" value="Парсинг контактов">
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Источники</legend>
+    <label>Список ссылок (по одной в строке: <code>@name</code>, <code>t.me/name</code>, <code>https://t.me/+invite</code>)
+      <textarea name="sources_text" rows="6" placeholder="@example_channel&#10;https://t.me/example_chat"></textarea>
+    </label>
+    <label>Загрузить .txt или .csv
+      <input type="file" name="sources_file" accept=".txt,.csv">
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Ключевые слова</legend>
+    <label>Ключевые слова (через запятую или с новой строки)
+      <textarea name="keywords_text" rows="3" placeholder="куплю, продам, ищу"></textarea>
+    </label>
+    <label>Загрузить ключевые слова .txt
+      <input type="file" name="keywords_file" accept=".txt">
+    </label>
+    <label>Минус-слова (исключают сообщение)
+      <textarea name="negative_text" rows="2" placeholder="спам, казино"></textarea>
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Период</legend>
+    <label>Последние N дней
+      <input type="number" name="period_days" min="1" value="30">
+    </label>
+    <details>
+      <summary>Расширенный диапазон дат</summary>
+      <label>С даты <input type="date" name="date_from"></label>
+      <label>По дату <input type="date" name="date_to"></label>
+      <p class="muted">Если задан диапазон дат, он имеет приоритет над «последние N дней».</p>
+    </details>
+  </fieldset>
+
+  <fieldset>
+    <legend>Категории</legend>
+    <div class="chips">
+      {% for c in categories %}
+        <label class="chip"><input type="checkbox" name="categories" value="{{ c.name }}" {{ 'checked' if c.enabled }}> {{ c.name }}</label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Режим скорости</legend>
+    <label class="radio"><input type="radio" name="speed_mode" value="cautious" checked> Осторожный <span class="muted">(по умолчанию, минимальная нагрузка)</span></label>
+    <label class="radio"><input type="radio" name="speed_mode" value="normal"> Обычный</label>
+    <label class="radio"><input type="radio" name="speed_mode" value="fast"> Быстрый <span class="warn">⚠ повышает риск лимитов Telegram</span></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Фильтры</legend>
+    <label class="check"><input type="checkbox" name="parse_comments" value="true" checked> Парсить комментарии к постам (для каналов — заходит в группу обсуждений)</label>
+    <label class="check"><input type="checkbox" name="require_russian" value="true"> Только русский язык</label>
+    <label class="check"><input type="checkbox" name="require_phone" value="true"> Наличие телефона</label>
+    <label class="check"><input type="checkbox" name="require_username" value="true"> Наличие username</label>
+    <div class="chips">
+      <label class="chip"><input type="checkbox" name="source_types" value="channel"> Каналы</label>
+      <label class="chip"><input type="checkbox" name="source_types" value="chat"> Чаты</label>
+    </div>
+  </fieldset>
+
+  <button type="submit" class="btn primary large">Запустить задачу</button>
+</form>
+{% endblock %}

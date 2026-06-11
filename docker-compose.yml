@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    container_name: telegram-contact-parser
+    env_file:
+      - .env
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      # Persist database, exports, sessions and logs across restarts.
+      - ./data:/app/data
+    restart: unless-stopped

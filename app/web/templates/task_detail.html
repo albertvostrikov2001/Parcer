@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Задача #{{ task.id }} — Contact Parser{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Задача #{{ task.id }} — {{ task.title }}</h1>
+</div>
+
+<div class="actions">
+  <form method="post" action="/tasks/{{ task.id }}/pause" class="inline"><button class="btn">⏸ Пауза</button></form>
+  <form method="post" action="/tasks/{{ task.id }}/resume" class="inline"><button class="btn">▶ Продолжить</button></form>
+  <form method="post" action="/tasks/{{ task.id }}/cancel" class="inline"><button class="btn danger">✖ Отменить</button></form>
+  <form method="post" action="/tasks/{{ task.id }}/retry" class="inline"><button class="btn">↻ Повторить</button></form>
+  <form method="post" action="/tasks/{{ task.id }}/export/xlsx" class="inline"><button class="btn primary">⬇ Excel</button></form>
+  <form method="post" action="/tasks/{{ task.id }}/export/csv" class="inline"><button class="btn">⬇ CSV</button></form>
+</div>
+
+{% include "partials/task_progress.html" %}
+
+<h2>Источники</h2>
+<table class="table">
+  <thead><tr><th>Источник</th><th>Тип</th><th>Статус</th><th>Сообщения</th><th>Контакты</th><th>Дубли</th><th>Ошибки</th><th>Последняя ошибка</th></tr></thead>
+  <tbody>
+  {% for ts in task_sources %}
+    {% set src = sources_map[ts.id] %}
+    <tr>
+      <td>{{ src.title or src.normalized_ref if src }}</td>
+      <td>{{ src.source_type if src }}</td>
+      <td><span class="badge {{ ts.status }}">{{ ts.status }}</span></td>
+      <td>{{ ts.processed_messages }}</td>
+      <td>{{ ts.found_contacts }}</td>
+      <td>{{ ts.duplicate_contacts }}</td>
+      <td>{{ ts.errors_count }}</td>
+      <td class="wrap muted">{{ ts.last_error or '' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Последние контакты</h2>
+<table class="table">
+  <thead><tr><th>Телефон</th><th>Username</th><th>Telegram ID</th><th>Имя</th><th>Категория</th><th>Профиль</th></tr></thead>
+  <tbody>
+  {% for c in recent_contacts %}
+    <tr>
+      <td>{{ c.phone or '' }}</td>
+      <td>{{ c.telegram_username or '' }}</td>
+      <td>{{ c.telegram_id or '' }}</td>
+      <td>{{ c.author_name or '' }}</td>
+      <td>{{ c.category or '' }}</td>
+      <td>{% if c.telegram_profile_link %}<a href="{{ c.telegram_profile_link }}" target="_blank">профиль</a>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">Контактов пока нет.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Релевантные сообщения без контактов</h2>
+<div hx-get="/tasks/{{ task.id }}/relevant" hx-trigger="load" hx-swap="innerHTML">
+  <p class="muted">Загрузка…</p>
+</div>
+
+<h2>Ошибки</h2>
+<ul class="errlist">
+  {% for e in recent_errors %}
+    <li><span class="badge error">{{ e.error_type }}</span> {{ e.error_message }} <span class="muted">{{ e.created_at.strftime('%Y-%m-%d %H:%M') if e.created_at }}</span></li>
+  {% else %}
+    <li class="muted">Ошибок нет.</li>
+  {% endfor %}
+</ul>
+
+{% if exports %}
+<h2>Экспорты этой задачи</h2>
+<ul>
+  {% for e in exports %}
+    <li>{{ e.export_type|upper }} — {{ e.created_at.strftime('%Y-%m-%d %H:%M') if e.created_at }} —
+        <a href="/exports/{{ e.id }}/download">скачать</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
